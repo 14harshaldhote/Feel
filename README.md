@@ -1,5 +1,8 @@
 # Feel
 
-A 15-second animated video with vibration synced to the action.
+A 15-second animated video you can feel.
 
-Open https://14harshaldhote.github.io/Feel/ in Chrome on Android and tap **Play and feel**. iPhone browsers cannot vibrate from a web page, so there the video plays with sound only.
+Open https://14harshaldhote.github.io/Feel/
+
+- **Android (Chrome):** tap **Play and feel**. Vibration is synced automatically.
+- **iPhone (iOS 17.4 or later):** tap **Play and feel**, then tap the screen along with the prompts. Each tap gives a haptic tick.

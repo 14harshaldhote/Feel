@@ -2,22 +2,32 @@
 <style>html,body{margin:0;height:100%;background:#0e1234;font-family:system-ui,sans-serif;color:#fff}
 #w{position:fixed;inset:0;display:grid;place-items:center}video{width:100%;height:100%;object-fit:contain}
 button{position:absolute;font:700 20px system-ui;padding:18px 30px;border:0;border-radius:99px;background:#fff;color:#111}
-#m{position:absolute;bottom:20px;left:20px;right:20px;text-align:center;font-size:15px;text-shadow:0 1px 4px #000}#c{position:absolute;top:24px;color:#fff;font-size:15px;font-weight:600;padding:12px 18px;border:1px solid #fff;border-radius:99px;text-decoration:none;background:#0009}#c[hidden]{display:none}</style></head>
-<body><div id="w"><video id="v" playsinline preload="auto" src="sand-creature.mp4" poster="poster.jpg"></video><button id="b">&#9654; Play and feel</button><div id="m"></div><a id="c" hidden>No vibration? Open in Chrome</a></div>
+#m{position:absolute;bottom:20px;left:20px;right:20px;text-align:center;font-size:15px;text-shadow:0 1px 4px #000}#c{position:absolute;top:24px;color:#fff;font-size:15px;font-weight:600;padding:12px 18px;border:1px solid #fff;border-radius:99px;text-decoration:none;background:#0009}#c[hidden]{display:none}#tap{position:absolute;inset:0;display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#tap[hidden],#cue[hidden]{display:none}#tap input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:manipulation}
+#auto{position:absolute;left:-99px;opacity:0;pointer-events:none}
+#cue{position:absolute;top:9%;left:0;right:0;text-align:center;font-size:30px;font-weight:800;text-shadow:0 2px 10px #000;pointer-events:none}
+#ring{position:absolute;width:90px;height:90px;border:4px solid #7ff;border-radius:50%;opacity:0;pointer-events:none}</style></head>
+<body><div id="w"><video id="v" playsinline preload="auto" src="sand-creature.mp4" poster="poster.jpg"></video><button id="b">&#9654; Play and feel</button><div id="cue" hidden></div><div id="ring"></div><label id="tap" hidden><input id="sw" type="checkbox" switch aria-label="Tap to feel"></label><label id="auto" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label><div id="m"></div><a id="c" hidden>No vibration? Open in Chrome</a></div>
 <script>
 // [seconds, vibration length in ms]
 const CUES=[[1.5, 75], [2.2, 90], [2.8, 38], [3.05, 51], [3.3, 64], [3.55, 78], [3.8, 91], [4.05, 105], [4.3, 118], [4.55, 132], [4.8, 145], [5.05, 159], [5.3, 172], [5.55, 186], [5.8, 199], [6.05, 212], [6.9, 320], [7.1, 156], [7.27, 156], [7.44, 149], [7.61, 139], [7.78, 128], [7.95, 118], [8.12, 108], [8.29, 97], [8.46, 87], [8.63, 77], [9.1, 53], [9.17, 53], [9.24, 54], [9.31, 55], [9.38, 56], [9.45, 57], [9.52, 58], [9.59, 59], [9.66, 60], [9.73, 61], [9.8, 62], [9.87, 63], [9.94, 64], [10.01, 64], [10.08, 64], [10.15, 64], [10.22, 64], [10.29, 64], [10.36, 64], [10.43, 64], [11.7, 320], [12.0, 88], [12.11, 83], [12.22, 78], [12.33, 73], [12.44, 68], [12.55, 64], [12.66, 59], [12.77, 54], [12.88, 49], [12.99, 44], [13.1, 53], [13.25, 44], [13.4, 36], [13.55, 28], [13.7, 20], [13.85, 12], [14.3, 80]];
 const v=document.getElementById("v"),b=document.getElementById("b"),m=document.getElementById("m");let i=0,on=false;
 const can="vibrate" in navigator;
-const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua);
-if(!can)m.textContent=ios?"iPhone web pages can't vibrate. Turn the sound up, or open this on an Android phone.":"This browser can't vibrate the phone. Use Chrome on Android.";
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua),$=x=>document.getElementById(x);
+// iPhone: WebKit gives a real haptic tick when a finger toggles a native switch.
+const PROMPTS=[[1.3,2.6,"Something moved. Tap"],[2.8,6.3,"It is coming. Tap faster"],[6.3,6.85,"Wait\u2026"],[6.85,8.8,"NOW! Tap tap tap"],[9.0,10.6,"ROAR! Tap fast"],[11.4,13.1,"SLAM! Tap hard"],[14.0,15,"One last tap"]];
+let taps=0;
+$("sw").addEventListener("change",()=>{taps++});
+$("tap").addEventListener("pointerdown",e=>{const g=$("ring");g.style.left=e.clientX-49+"px";g.style.top=e.clientY-49+"px";g.animate([{opacity:1,transform:"scale(.5)"},{opacity:0,transform:"scale(1.8)"}],350)});
+function iosTick(t){const p=PROMPTS.find(p=>t>=p[0]&&t<p[1]),c=$("cue");c.hidden=!p;if(p&&c.textContent!==p[2])c.textContent=p[2]}
+if(!can)m.textContent=ios?"On iPhone, tap the screen along with the scene to feel it.":"This browser can't vibrate the phone. Use Chrome on Android.";
 if(/Android/.test(ua)&&/Instagram|FBAN|FBAV|; wv\)/.test(ua)&&location.protocol==="https:"){const c=document.getElementById("c");c.hidden=false;c.href="intent://"+location.host+location.pathname+"#Intent;scheme=https;package=com.android.chrome;end"}
 function tick(){if(!on)return;const t=v.currentTime;let ms=0;
  while(i<CUES.length&&CUES[i][0]<=t){if(t-CUES[i][0]<.15)ms=Math.max(ms,CUES[i][1]);i++}
- if(ms&&can)navigator.vibrate(ms);requestAnimationFrame(tick)}
-function stop(){on=false;if(can)navigator.vibrate(0);b.style.display=""}
+ if(ms&&can)navigator.vibrate(ms);if(ios){iosTick(t);if(ms&&!can)$("auto").click()}requestAnimationFrame(tick)}
+function stop(){on=false;if(can)navigator.vibrate(0);b.style.display="";$("tap").hidden=true;$("cue").hidden=true}
 b.onclick=async()=>{b.style.display="none";document.getElementById("c").hidden=true;i=0;v.currentTime=0;
  if(can&&!navigator.vibrate(30))m.textContent="Vibration is blocked. Open this file in Chrome and turn on touch vibration.";
- try{await v.play();on=true;tick()}catch(e){m.textContent="Could not play the video: "+e.message;stop()}};
+ try{await v.play();on=true;if(ios){$("tap").hidden=false;m.textContent=""}tick()}catch(e){m.textContent="Could not play the video: "+e.message;stop()}};
 v.onerror=()=>{m.textContent="The video did not load. Check your connection and refresh."};v.onended=stop;document.addEventListener("visibilitychange",()=>{if(document.hidden){v.pause();stop()}});
 </script></body></html>
